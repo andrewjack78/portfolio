@@ -6,6 +6,10 @@ const cards = [
 ];
 const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
 const en = lang === 'en';
+if (en) {
+  const project = location.hash.slice(1);
+  location.replace('en/#' + (['integrasa', 'integral', 'aurora'].includes(project) ? project : 'projects'));
+}
 document.documentElement.lang = en ? 'en' : 'pt-BR';
 document.title = en ? 'Selected Projects | Andrew Pontes' : 'Projetos em Destaque | Andrew Pontes';
 document.querySelector('h1').textContent = en ? 'Selected Projects' : 'Projetos em Destaque';
@@ -67,7 +71,7 @@ function focusProject() {
 }
 for (const locale of ['pt', 'en']) {
   const link = document.querySelector('a[href="?lang=' + locale + '"]');
-  link.addEventListener('click', () => { link.hash = location.hash; });
+  link?.addEventListener('click', () => { link.hash = location.hash; });
 }
 window.addEventListener('load', focusProject);
 window.addEventListener('hashchange', focusProject);

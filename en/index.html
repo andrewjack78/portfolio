@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17241f">
+  <meta name="description" content="Explore three projects by Andrew de Pontes: a customer portal, clinic management software, and a Power BI dashboard.">
+  <title>Andrew de Pontes | Software Development & Data Analytics</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="pt-BR" href="../">
+  <script src="portfolio.js" defer></script>
+</head>
+<body>
+  <header>
+    <button class="wordmark" data-tab="home">andrew<span>de pontes</span><b>↗</b></button>
+    <nav aria-label="Main navigation">
+      <button data-tab="home">Introduction</button>
+      <button data-tab="projects">Explore Projects</button>
+      <button data-tab="about">About & Contact</button>
+    </nav>
+    <a class="header-contact" href="../">Português ↗</a>
+    <a class="header-contact" href="https://www.linkedin.com/in/andrewdepontes/">LinkedIn ↗</a>
+  </header>
+  <main class="wrap" id="main-content">
+    <section class="intro-page" id="home">
+      <div class="profile-grid">
+        <div class="portrait-box">
+          <img src="../portrait.jpg" alt="Portrait of Andrew de Pontes">
+          <div><span>ANDREW DE PONTES</span><small>Software Development & Data Analytics</small></div>
+        </div>
+        <div class="profile-copy">
+          <div class="eyebrow"><i></i> REACT · NODE.JS · SQL · POWER BI</div>
+          <h1>I'm Andrew<br><em>de Pontes.</em></h1>
+          <h2>Custom websites and software<br>for small businesses.</h2>
+          <p>I build customer portals, business applications, and dashboards that make day-to-day work easier. You pay for your website or software after you test and approve the working version.</p>
+          <div class="intro-buttons">
+            <button class="button dark" data-tab="projects">Explore Projects <span>→</span></button>
+            <button class="text-button" data-tab="about">Get in touch ↗</button>
+          </div>
+        </div>
+        <div class="orb-card">
+          <div class="eyebrow">SOFTWARE & DATA ANALYTICS</div>
+          <div class="orb"><div>Understanding<br><b>how you work.</b></div><span class="pill p1">SQL</span><span class="pill p2">React</span><span class="pill p3">Power BI</span><span class="pill p4">Node.js</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="projects-page" id="projects" hidden>
+      <div class="section-heading"><div><h1>Explore <em>Projects.</em></h1></div></div>
+      <div class="explorer">
+        <aside class="project-sidebar" aria-label="Project navigation">
+          <h2>Projects</h2>
+          <div class="project-list" id="project-list"></div>
+        </aside>
+        <article class="project-stage" id="project-stage"></article>
+      </div>
+    </section>
+    <section class="about-page" id="about" hidden>
+      <div class="section-heading"><div><h1>About <em>& Contact.</em></h1></div></div>
+      <div class="about-grid">
+        <div class="about-story">
+          <img src="../portrait.jpg" alt="Andrew de Pontes">
+          <div><h2>Andrew de Pontes</h2><p>I'm a software developer and data analyst based in Brazil. I work with businesses to build websites, simplify manual workflows, and make their performance easier to track.</p><p>I spent two years as a data analytics intern at Petrobras, where I worked on financial dashboards.</p></div>
+        </div>
+        <div class="skills">
+          <div><h3>Websites & Business Software</h3><p>React, JavaScript, Node.js, and Electron.</p></div>
+          <div><h3>Reporting & Analytics</h3><p>Power BI, SQL, data modeling, and business metrics.</p></div>
+          <div><h3>Discuss your project</h3><div class="contacts"><a class="button dark" href="mailto:andrewdepontes@gmail.com">Email ↗</a><a class="button outline" href="https://wa.me/5521959321719">WhatsApp ↗</a></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><span>Andrew de Pontes <small>Software & Data Analytics</small></span><span>Dois Amigos Soluções Digitais</span><a href="mailto:andrewdepontes@gmail.com">Let's talk ↗</a></footer>
+  <dialog class="project-dialog" aria-labelledby="viewer-title">
+    <div class="viewer-top"><div><small id="viewer-org"></small><strong id="viewer-title"></strong></div><form method="dialog"><button>Close ×</button></form></div>
+    <div class="viewer-body"></div>
+  </dialog>
+</body>
+</html>
