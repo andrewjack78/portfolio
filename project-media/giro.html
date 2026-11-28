@@ -1,0 +1,147 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giro</title><style>:root{color-scheme:dark;--ink:#071d29;--panel:#102d39;--cream:#fff3dc;--orange:#ff963e;--dim:#b5c9c8}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--cream);font:16px Roboto,system-ui,sans-serif}header,main,nav{max-width:620px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 8px}header b{font:bold italic 42px/1 Roboto,system-ui;letter-spacing:-3px}header span{color:var(--orange)}small,label,p{color:var(--dim)}main{padding:12px 18px 96px}h1{font-size:clamp(32px,9vw,52px);font-style:italic;line-height:1.05;letter-spacing:-1.6px;margin:14px 0 8px}h2{font-size:20px;margin:8px 0 16px}.hero{overflow:hidden;position:relative;padding:20px;border:1px solid #31505c;border-radius:18px;background:radial-gradient(ellipse at 95% 50%,#154858,transparent 70%),var(--panel)}.hero small{color:var(--orange);font-weight:bold;letter-spacing:1px}.hero svg{width:100%;height:78px;display:block}.hero p{margin:4px 0}.card,details{background:var(--panel);margin:12px 0;padding:16px;border-radius:14px}.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #2c4852;padding:9px 0}.row:last-child{border:0}button,input,select{font:inherit;border-radius:10px}button{cursor:pointer;background:var(--orange);color:#19232a;font-weight:700;border:0;padding:13px 15px;margin:4px 3px 4px 0}.quiet{background:#234350;color:var(--cream)}label{display:block;margin:12px 0}input,select{display:block;width:100%;background:#0a202c;color:var(--cream);border:1px solid #46626b;padding:11px;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#0a202c;border-top:1px solid #34525f;padding:5px 0}nav button{background:none;color:var(--dim);font-size:14px}nav button.active{color:var(--orange)}summary{cursor:pointer;font-weight:bold}p{line-height:1.45}.error{color:#ffc28d}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--orange)}
+
+output{display:block;margin:10px 0;color:#ffd8aa;font-weight:700}nav button{padding:12px 6px;margin:0} [hidden]{display:none!important}.device{min-height:100dvh}.simulator header:after{content:"SIMULAÇÃO · 0.4";color:#ffba79;font:700 12px system-ui;letter-spacing:1px}
+@media(min-width:600px){.simulator body{min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 30%,#1b4652,#061823 72%)}.simulator .device{position:relative;display:flex;flex-direction:column;width:410px;height:min(830px,94vh);min-height:0;border:7px solid #263943;border-radius:38px;background:#071d29;box-shadow:0 25px 80px #041017;overflow:hidden}.simulator header,.simulator nav,.simulator main{width:100%}.simulator main{overflow-y:auto;flex:1;padding-bottom:22px;scrollbar-width:thin}.simulator nav{position:static}.simulator h1{font-size:40px}}
+</style></head><body><div class="device"><header><b>Giro<span>↗</span></b><small id="driver"></small></header><main id="main"></main><nav><button data-page="turno">Turno</button><button data-page="history">Histórico</button><button data-page="month">Mês</button><button data-page="fill">Posto</button><button data-page="settings">Ajustes</button></nav></div><script>const defaultProfile={name:'',vehicle:'Alugado',period:'Semanal',rent:854,days:6,monthDays:26,weekDays:6,loan:0,insurance:0,finance:'Quitado',fuel:'Etanol',price:4.50,eff:8,goal:200};
+function allocation(c){
+    if(c.vehicle==='Próprio')return ((c.finance==='Financiado'?Number(c.loan):0)+Number(c.insurance||0))/c.monthDays;
+    return c.rent/(c.period==='Diário'?1:c.days);
+}
+function schedule(c){
+ const monthDays=Math.round(Number(c.weekDays)*52/12);
+ return {monthDays,days:c.period==='Semanal'?Number(c.weekDays):c.period==='Mensal'?monthDays:1};
+}
+function vehicleForm(saved){
+    const c={...defaultProfile,...saved};
+    const num=(key,title,min=0,step='.01')=>'<label>'+title+'<input type="number" required name="'+key+'" min="'+min+'" step="'+step+'" value="'+Number(c[key])+'"></label>';
+    const sel=(key,title,items)=>'<label>'+title+'<select name="'+key+'">'+items.map(v=>'<option '+(c[key]===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+    return '<h1>Seu veículo</h1><form id="config"><label>Como podemos te chamar?<input name="name" maxlength="60" placeholder="Nome opcional" value="'+esc(c.name)+'"></label><section class="card">'+sel('vehicle','O carro é seu ou alugado?',['Alugado','Próprio'])+'<section data-show="rented">'+sel('period','Como você paga o aluguel?',['Diário','Semanal','Mensal'])+num('rent','Valor do aluguel no período (R$)')+'</section><section data-show="owned">'+sel('finance','O carro está quitado?',['Quitado','Financiado'])+'<section data-show="loan">'+num('loan','Parcela mensal (R$)')+'</section>'+num('insurance','Seguro mensal (R$ · opcional)')+'</section>'+num('weekDays','Dias de trabalho por semana',1,'1')+'<output id="allocation"></output></section><section class="card"><h2>Abastecimento</h2>'+sel('fuel','Qual combustível você usa?',['Etanol','Gasolina','Diesel'])+num('price','Preço por litro (R$)',.01)+num('eff','Consumo médio (km/L)',.1,'.1')+'</section>'+num('goal','Meta líquida do dia (R$)',.01)+'<button>Salvar e continuar</button></form>';
+}
+function syncForm(){
+ const f=document.querySelector('#config');if(!f)return;
+ const read=()=>Object.fromEntries(new FormData(f));
+ const raw=read(),rented=raw.vehicle==='Alugado';
+ const flags={rented,owned:!rented,loan:!rented&&f.elements.finance.value==='Financiado',periodDays:rented&&f.elements.period.value!=='Diário'};
+ f.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!flags[el.dataset.show];});
+ [...f.elements].forEach(el=>{if(el.name)el.disabled=!!el.closest('[hidden]');});
+ f.elements.weekDays.max=7;
+ const c={...defaultProfile,...read()};Object.assign(c,schedule(c));const daily=allocation(c);
+ f.querySelector('output').textContent=Number.isFinite(daily)?money(daily)+' por dia · '+money(daily*c.weekDays)+' por semana':'';
+}
+function monthKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+let selectedMonth=monthKey(Date.now());
+function monthView(r){
+ const shifts=[...(r.history||[]),...(r.active?[r.active]:[])].filter(s=>monthKey(s.start)===selectedMonth);
+ const bills=(r.bills||[]).filter(b=>b.date.slice(0,7)===selectedMonth);
+ const sum=k=>shifts.reduce((n,s)=>n+calc(s)[k],0);
+ const expenses=bills.reduce((n,b)=>n+b.amount,0);
+ return '<h1>Resultado do mês</h1><label>Mês<input id="month" type="month" value="'+selectedMonth+'"></label><section class="hero"><small>LÍQUIDO ESTIMADO</small><h1>'+money(sum('net')-expenses)+'</h1></section><section class="card"><h2>Planejamento mensal</h2>'+row('Se bater a meta diária',money(r.profile.goal*schedule(r.profile).monthDays))+'<p>'+money(r.profile.goal)+' × '+schedule(r.profile).monthDays+' dias estimados em um mês médio, com '+r.profile.weekDays+' dias por semana. Antes das despesas avulsas.</p></section><div class="card">'+row('Repasses registrados',money(sum('income')))+row('Combustível consumido',money(sum('fuel')))+row('Custos fixos rateados',money(sum('rent')))+row('Despesas do mês',money(expenses))+'</div><details><summary>Registrar despesa</summary><form id="bill"><label>Tipo<select name="kind"><option>Manutenção preventiva</option><option>Reparo imprevisto</option><option>IPVA</option><option>Outros</option></select></label><label>Data<input type="date" name="date" required value="'+selectedMonth+'-01"></label><label>Valor (R$)<input type="number" name="amount" min=".01" step=".01" required></label><button>Salvar despesa</button></form></details>'+bills.map(b=>row(esc(b.kind)+' · '+esc(b.date.split('-').reverse().join('/')),money(b.amount))).join('');
+}
+document.addEventListener('input',e=>{if(e.target.closest('#config'))syncForm();});
+document.addEventListener('change',e=>{if(e.target.id==='month'&&e.target.value){selectedMonth=e.target.value;render(true);}});
+
+function fillsView(r){
+const c=r.profile;
+return '<h1>Abastecimentos</h1><form id="fill" class="card"><label>Combustível<select name="fuel">'+['Etanol','Gasolina','Diesel'].map(v=>'<option '+(v===c.fuel?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Valor pago (R$)<input type="number" step=".01" min=".01" name="amount" required></label><label>Litros abastecidos<input type="number" step=".001" min=".001" name="liters" required></label><output id="priceHint"></output><button>Registrar abastecimento</button></form><p>O preço por litro vale a partir do próximo turno. O painel desconta apenas o combustível consumido.</p>'+(r.fills||[]).slice().reverse().map(v=>row(esc(v.fuel)+' · '+stamp(v.time),money(v.amount)+' · '+money(v.amount/v.liters)+'/L')).join('');
+}
+document.addEventListener('input',e=>{const f=e.target.closest('#fill');if(f){const n=f.amount.value/f.liters.value;document.querySelector('#priceHint').textContent=Number.isFinite(n)?money(n)+'/L':'';}});
+</script><script>if(!window.Giro){
+ document.documentElement.classList.add('simulator');
+ const key='giro.portfolio.demo.v1';
+ function read(){return JSON.parse(localStorage.getItem(key)||'{}');}
+ window.Giro={state:()=>JSON.stringify(read()),act(action,payload){
+    const r=read(),p=JSON.parse(payload),s=r.active,now=Date.now();
+    if(action==='settings')r.profile=p;
+    if(action==='start'&&!s){
+      const charged=(r.history||[]).some(h=>new Date(h.start).toDateString()===new Date(now).toDateString());
+      r.active={start:now,meters:0,minutes:0,trips:[],config:{...r.profile},fixed:charged?0:allocation(r.profile)};
+    }
+    if(action==='trip'&&s&&!s.trip)s.trip={start:s.start+s.minutes*60000,meters:0};
+    if(action==='advance'&&s){s.minutes+=5;s.meters+=2000;if(s.trip)s.trip.meters+=2000;s.lastFix=now;}
+    if(action==='finish'&&s?.trip){s.trip.end=s.start+s.minutes*60000;s.trips.push(s.trip);delete s.trip;}
+    if(action==='income'){const h=[s,...(r.history||[])].find(x=>x?.start===p.shift);if(h)Object.assign(h.trips[p.index],{amount:p.amount,platform:p.platform});}
+    if(action==='close'&&s&&!s.trip){s.end=s.start+s.minutes*60000;(r.history??=[]).push(s);delete r.active;}
+    if(action==='bill')(r.bills??=[]).push(p);
+    if(action==='fill'){(r.fills??=[]).push(p);r.profile.price=p.amount/p.liters;r.profile.fuel=p.fuel;}
+    localStorage.setItem(key,JSON.stringify(r));setTimeout(()=>render(true),0);
+ }};
+}
+</script><script>'use strict';
+const main=document.querySelector('#main');
+let page='turno',editing=null,previous='';
+const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const km=m=>(m/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+const duration=ms=>Math.floor(ms/3600000)+'h '+String(Math.floor(ms/60000)%60).padStart(2,'0')+'min';
+const stamp=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const act=(name,data={})=>Giro.act(name,JSON.stringify(data));
+const row=(label,value)=>'<div class="row"><span>'+label+'</span><strong>'+value+'</strong></div>';
+function calc(s){
+    const c=s.config,trips=s.trips||[],income=trips.reduce((a,t)=>a+(t.amount??0),0);
+    const fuel=s.meters/1000*c.price/c.eff,rent=s.fixed??allocation(c);
+    const net=income-fuel-rent,elapsed=s.minutes!=null?s.minutes*60000:(s.end||Date.now())-s.start;
+    return {income,fuel,rent,net,elapsed,missing:trips.filter(t=>t.amount==null).length};
+}
+function route(ratio){
+    const done=Math.min(100,Math.max(0,ratio*100));
+    const path='M4 61 Q32 68 57 51 T105 46 T145 36 T196 35 T242 20 T294 10';
+    return '<svg viewBox="0 0 300 75" aria-hidden="true"><path d="'+path+'" fill="none" stroke="#42616a" stroke-width="5"/><path d="'+path+'" fill="none" stroke="#ff963e" stroke-width="5" pathLength="100" stroke-dasharray="'+done+' 100"/><circle cx="4" cy="61" r="4" fill="#ff963e"/><circle cx="294" cy="10" r="5" fill="#ffe6ac"/></svg>';
+}
+function trips(s){
+    return (s.trips||[]).map((t,i)=>'<div class="card"><h2>'+esc(t.platform||'Viagem '+(i+1))+'</h2><small>'+stamp(t.start)+' · '+duration(t.end-t.start)+'</small>'+row('Distância',km(t.meters))+row('Combustível estimado',money(t.meters/1000*s.config.price/s.config.eff))+row('Repasse',t.amount==null?'Pendente':money(t.amount))+'<button class="quiet" data-edit="'+s.start+','+i+'">'+(t.amount==null?'Registrar ganho':'Editar ganho')+'</button></div>').reverse().join('');
+}
+function daySummary(r,day){
+ const shifts=[...(r.history||[]),...(r.active?[r.active]:[])].filter(v=>new Date(v.start).toDateString()===new Date(day).toDateString());
+ const net=shifts.reduce((a,v)=>a+calc(v).net,0),goal=shifts[0]?.config.goal??r.profile.goal;
+ const missing=shifts.reduce((a,v)=>a+calc(v).missing,0);
+ return '<section class="hero"><small>Meta do dia</small><h1>'+(net>=goal?'Meta atingida':'Faltam '+money(goal-net))+'</h1><p>para '+money(goal)+' líquidos no dia</p>'+route(net/goal)+row('Acumulado do dia',money(net))+'</section>'+(missing?'<p>Saldo parcial · '+missing+' viagem(ns) com ganho pendente.</p>':'');
+}
+function dashboard(s,dayHero){
+    const v=calc(s),goal=s.config.goal,gap=goal-v.net;
+    const status=s.end?'Turno encerrado':s.trip?'Viagem em andamento':'Turno em andamento';
+    const title=gap>0?'Faltam '+money(gap):'Meta atingida';
+    return (dayHero||'')+'<h2>'+status+'</h2>'+row('Líquido deste turno',money(v.net))+
+    (v.missing?'<p class="error">'+v.missing+' viagem(ns) com repasse pendente. Saldo parcial.</p>':'')+
+    (s.end?'':s.minutes!=null?'<p>GPS simulado no computador</p><button class="quiet" data-act="advance">Simular 2 km · 5 min</button>':'<p>'+(!s.lastFix?'Aguardando sinal GPS':Date.now()-s.lastFix>120000?'Sem posição GPS recente':'Última posição GPS · '+stamp(s.lastFix))+'</p>')+
+    (s.trip?'<div class="card">'+row('Viagem atual',km(s.trip.meters))+row('Combustível da viagem',money(s.trip.meters/1000*s.config.price/s.config.eff))+'</div>':'')+
+    (s.end?'':s.trip?'<button data-act="finish">Finalizar viagem</button>':'<button data-act="trip">Iniciar viagem</button><button class="quiet" data-act="close">Encerrar turno</button>')+
+    '<div class="card">'+row('Ganhos registrados',money(v.income))+row('Combustível estimado',money(v.fuel))+row('Custo fixo do dia',money(v.rent))+row('Distância total',km(s.meters))+row('Tempo de turno',duration(v.elapsed))+row('Líquido por hora',v.elapsed>=60000?money(v.net*3600000/v.elapsed):'—')+'</div>'+trips(s);
+}
+function render(force=false){
+    const r=JSON.parse(Giro.state()),history=r.history||[],s=r.active,p=r.profile;
+    const view=!p?'settings':page;
+    document.querySelector('#driver').textContent=p?.name||'';
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===view));
+    if(!force && (editing||main.querySelector('form')))return;
+    let html='';
+    if(editing){
+        const [id,i]=editing,t=[s,...history].find(a=>a?.start===id)?.trips[i];
+        if(!t){editing=null;return render(true);}
+        html='<h1>Ganho da viagem</h1><p>Informe o valor que ficou com você após a taxa do aplicativo.</p><form id="earning"><label>Aplicativo<select name="platform">'+['Uber','99','Entrega','Outro'].map(a=>'<option '+(t.platform===a?'selected':'')+'>'+a+'</option>').join('')+'</select></label><label>Repasse (R$)<input name="amount" type="number" min="0" step=".01" value="'+(t.amount??'')+'" required></label><button>Salvar ganho</button><button type="button" class="quiet" data-cancel>Voltar</button></form>';
+    }else if(view==='settings')html=vehicleForm(p)+(typeof Giro.overlaySupported==='function'?'<section class="card"><h2>Atalho sobre outros apps</h2><p>Permita a sobreposição para iniciar ou finalizar a viagem com um toque durante o turno. Arraste o botão para cima ou para baixo.</p><button data-act="overlay">Configurar botão flutuante</button></section>':'');
+    else if(view==='month')html=monthView(r);
+    else if(view==='fill')html=fillsView(r);
+    else if(view==='history')html='<h1>Histórico</h1>'+([...history].reverse().map(h=>'<details><summary>'+stamp(h.start)+' · '+money(calc(h).net)+'</summary>'+dashboard(h)+'</details>').join('')||'<p>Os turnos encerrados aparecem aqui.</p>');
+    else html=s?dashboard(s,daySummary(r,s.start)):daySummary(r,Date.now())+'<button data-act="start">Iniciar turno</button>';
+    if(force||html!==previous){main.innerHTML=html;previous=html;if(view==='settings')syncForm();}
+}
+document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.page){page=b.dataset.page;editing=null;render(true);scrollTo(0,0);}
+    if(b.dataset.act)act(b.dataset.act);
+    if(b.dataset.edit){editing=b.dataset.edit.split(',').map(Number);render(true);scrollTo(0,0);}
+    if(b.hasAttribute('data-cancel')){editing=null;render(true);}
+});
+document.addEventListener('submit',e=>{
+    e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+    if(e.target.id==='config'){
+        Object.assign(f,{...schedule(f),rent:f.rent||0,period:f.period||'Mensal',loan:f.loan||0,insurance:f.insurance||0});
+        for(const k of ['rent','days','price','eff','goal','loan','insurance','weekDays','monthDays'])f[k]=Number(f[k]);
+        act('settings',f);page='turno';
+    }else if(e.target.id==='bill'){selectedMonth=f.date.slice(0,7);act('bill',{...f,amount:+f.amount});}
+    else if(e.target.id==='fill'){act('fill',{...f,amount:+f.amount,liters:+f.liters,time:Date.now()});}
+    else{act('income',{...f,amount:Number(f.amount),shift:editing[0],index:editing[1]});editing=null;}
+    main.innerHTML='';previous='';
+});
+render();setInterval(()=>render(),1500);
+</script></body></html>
